@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sports Market Discovery — Prototype</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{min-height:100%;background:#050505;font-family:-apple-system,BlinkMacSystemFont,'Inter','Helvetica Neue',sans-serif;color:#fff;}
+body{padding:32px 24px;}
+
+h1{font-size:13px;font-weight:500;color:#444;letter-spacing:.3px;margin-bottom:24px;}
+
+.wrap{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;}
+
+/* ── Phone ── */
+.phone{width:375px;min-width:320px;flex-shrink:0;background:#0a0a0a;border:1px solid #1e1e1e;border-radius:14px;overflow:hidden;}
+.ph-header{background:#0a0a0a;border-bottom:1px solid #1e1e1e;padding:14px 0 0;position:sticky;top:0;z-index:10;}
+.ph-top{padding:0 16px 12px;display:flex;align-items:center;justify-content:space-between;}
+.ph-wordmark{font-size:13px;font-weight:500;color:#444;}
+.ph-actions{display:flex;gap:8px;}
+.ph-btn{font-size:12px;font-weight:500;padding:5px 12px;border-radius:6px;border:1px solid #2a2a2a;background:transparent;color:#888;cursor:pointer;}
+.ph-btn.primary{background:#fff;color:#000;border-color:#fff;}
+
+.nav-bar{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #1e1e1e;padding:0 16px;}
+.nav-bar::-webkit-scrollbar{display:none;}
+.nav-item{font-size:13px;font-weight:400;color:#555;padding:9px 14px 9px 0;margin-right:4px;border-bottom:2px solid transparent;white-space:nowrap;cursor:pointer;background:none;border-left:none;border-right:none;border-top:none;transition:color .15s;}
+.nav-item.active{color:#fff;font-weight:600;border-bottom-color:#fff;}
+
+.sub-bar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 16px;border-bottom:1px solid #1e1e1e;}
+.sub-bar::-webkit-scrollbar{display:none;}
+.pill{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:500;padding:5px 12px;border-radius:100px;white-space:nowrap;cursor:pointer;border:1px solid #222;background:#111;color:#666;transition:all .12s;}
+.pill.active{background:#fff;color:#000;border-color:#fff;}
+
+.live-dot{width:5px;height:5px;border-radius:50%;background:#e53935;display:inline-block;animation:blink 1.3s infinite;flex-shrink:0;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+
+.feed{overflow-y:auto;max-height:580px;}
+.section-label{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#333;padding:12px 16px 6px;display:flex;align-items:center;gap:6px;}
+
+.mkt-card{padding:14px 16px;border-bottom:1px solid #111;cursor:pointer;transition:background .1s;}
+.mkt-card:hover{background:#0f0f0f;}
+.mkt-eyebrow{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.mkt-sport{font-size:11px;font-weight:500;color:#444;text-transform:uppercase;letter-spacing:.4px;}
+.badge-live{font-size:10px;font-weight:600;color:#ef5350;background:#1c0a0a;padding:1px 6px;border-radius:3px;}
+.badge-hot{font-size:10px;font-weight:600;color:#ff9800;background:#1c1200;padding:1px 6px;border-radius:3px;}
+.mkt-title{font-size:14px;font-weight:600;color:#fff;line-height:1.35;margin-bottom:10px;}
+
+.matchup-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:10px;}
+.team-cell{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.team-flag{font-size:18px;line-height:1;}
+.team-abbr{font-size:10px;font-weight:600;color:#444;letter-spacing:.5px;}
+.team-pct{font-size:16px;font-weight:700;color:#fff;}
+.vs-label{font-size:11px;color:#2a2a2a;font-weight:500;}
+
+.odds-row{display:grid;gap:6px;}
+.odds-row.cols2{grid-template-columns:1fr 1fr;}
+.odds-row.cols3{grid-template-columns:1fr 1fr 1fr;}
+.odds-btn{background:#111;border:1px solid #1e1e1e;border-radius:6px;padding:8px 10px;text-align:center;cursor:pointer;transition:background .1s;}
+.odds-btn:hover{background:#161616;}
+.odds-name{font-size:11px;color:#444;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.odds-pct{font-size:14px;font-weight:700;color:#fff;}
+.odds-pay{font-size:10px;color:#4caf50;font-weight:500;}
+
+.mkt-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #111;}
+.foot-time{font-size:11px;color:#333;}
+.foot-right{display:flex;align-items:center;gap:8px;}
+.foot-vol{font-size:11px;color:#4caf50;font-weight:500;}
+.foot-vel{font-size:11px;color:#ff9800;font-weight:500;}
+
+/* ── Ops panel ── */
+.ops{flex:1;min-width:220px;max-width:300px;}
+.ops-block{background:#0a0a0a;border:1px solid #1e1e1e;border-radius:10px;padding:14px 16px;margin-bottom:12px;}
+.ops-head{font-size:11px;font-weight:600;letter-spacing:.5px;color:#fff;margin-bottom:4px;text-transform:uppercase;}
+.ops-sub{font-size:11px;color:#444;margin-bottom:12px;line-height:1.5;}
+
+.rank-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #111;}
+.rank-row:last-child{border:none;}
+.rank-icon{font-size:15px;width:20px;text-align:center;}
+.rank-lbl{font-size:12px;color:#bbb;flex:1;}
+.rank-boost{font-size:10px;font-weight:600;padding:1px 5px;border-radius:3px;}
+.boost-live{color:#ef5350;background:#1c0a0a;}
+.boost-hot{color:#ff9800;background:#1c1200;}
+.boost-ev{color:#66bb6a;background:#0a1a0a;}
+.bar-wrap{width:44px;height:3px;background:#1a1a1a;border-radius:2px;overflow:hidden;}
+.bar-fill{height:100%;background:#fff;border-radius:2px;transition:width .35s ease;}
+
+.sig-row{display:flex;align-items:center;padding:7px 0;border-bottom:1px solid #111;}
+.sig-row:last-child{border:none;}
+.sig-lbl{font-size:12px;color:#bbb;flex:1;}
+input[type=range].sig-slider{width:60px;margin:0 8px;accent-color:#fff;cursor:pointer;}
+.sig-val{font-size:12px;font-weight:600;color:#fff;width:30px;text-align:right;}
+
+.boost-section{padding-top:10px;margin-top:6px;border-top:1px solid #1a1a1a;}
+.tog-row{display:flex;align-items:center;padding:6px 0;}
+.tog-lbl{font-size:12px;color:#bbb;flex:1;}
+.tog{width:34px;height:18px;border-radius:9px;background:#222;position:relative;cursor:pointer;border:none;transition:background .18s;flex-shrink:0;}
+.tog.on{background:#fff;}
+.tog::after{content:'';position:absolute;width:14px;height:14px;border-radius:50%;background:#555;top:2px;left:2px;transition:left .18s;}
+.tog.on::after{left:18px;background:#000;}
+
+.formula{font-size:10px;color:#333;background:#0f0f0f;border-radius:5px;padding:7px 9px;margin-top:10px;line-height:1.6;}
+.vel-note{font-size:10px;color:#ff9800;background:#120e00;border-radius:5px;padding:6px 9px;margin-top:6px;line-height:1.5;}
+.info-text{font-size:12px;color:#444;line-height:1.6;}
+</style>
+</head>
+<body>
+
+<h1>Sports Market Discovery · Ranking Model Prototype</h1>
+
+<div class="wrap">
+
+<!-- ── Mobile phone ── -->
+<div class="phone">
+  <div class="ph-header">
+    <div class="ph-top">
+      <span class="ph-wordmark">Prediction Markets</span>
+      <div class="ph-actions">
+        <button class="ph-btn">Log in</button>
+        <button class="ph-btn primary">Sign up</button>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-item" onclick="setTab(this)">Trending</button>
+      <button class="nav-item active" onclick="setTab(this)">Sports</button>
+      <button class="nav-item" onclick="setTab(this)">Crypto</button>
+      <button class="nav-item" onclick="setTab(this)">Politics</button>
+      <button class="nav-item" onclick="setTab(this)">Tech</button>
+    </div>
+    <div class="sub-bar" id="sub-bar"></div>
+  </div>
+  <div class="feed" id="feed"></div>
+</div>
+
+<!-- ── Ops panel ── -->
+<div class="ops">
+
+  <div class="ops-block">
+    <div class="ops-head">Sport ranking</div>
+    <div class="ops-sub">Auto-ranked by composite score. Adjust signal weights below to see ranking update in real time.</div>
+    <div id="rank-list"></div>
+    <div class="formula">Score = (volume × wV) + (velocity × wVel) + (recency × wR) + (base priority × wB) + live boost + event boost</div>
+  </div>
+
+  <div class="ops-block">
+    <div class="ops-head">Signal weights</div>
+    <div class="sig-row">
+      <span class="sig-lbl">Volume (24h)</span>
+      <input type="range" class="sig-slider" min="0" max="100" value="30" id="wV" oninput="rerank()">
+      <span class="sig-val" id="lV">30%</span>
+    </div>
+    <div class="sig-row">
+      <span class="sig-lbl">Velocity (1h spike)</span>
+      <input type="range" class="sig-slider" min="0" max="100" value="25" id="wVel" oninput="rerank()">
+      <span class="sig-val" id="lVel">25%</span>
+    </div>
+    <div class="sig-row">
+      <span class="sig-lbl">Recency</span>
+      <input type="range" class="sig-slider" min="0" max="100" value="25" id="wR" oninput="rerank()">
+      <span class="sig-val" id="lR">25%</span>
+    </div>
+    <div class="sig-row">
+      <span class="sig-lbl">Base priority</span>
+      <input type="range" class="sig-slider" min="0" max="100" value="20" id="wB" oninput="rerank()">
+      <span class="sig-val" id="lB">20%</span>
+    </div>
+    <div class="boost-section">
+      <div class="tog-row">
+        <span class="tog-lbl"><span class="live-dot" style="margin-right:5px;"></span>Live boost (+30)</span>
+        <button class="tog on" id="tLive" onclick="flipToggle('tLive')"></button>
+      </div>
+      <div class="tog-row">
+        <span class="tog-lbl">⭐ Major event boost (+20)</span>
+        <button class="tog on" id="tEvent" onclick="flipToggle('tEvent')"></button>
+      </div>
+    </div>
+    <div class="vel-note">🔥 Velocity = 1h volume vs prior 3h average. A 2× spike surfaces the market higher and tags it "Hot."</div>
+  </div>
+
+  <div class="ops-block">
+    <div class="ops-head">What this solves</div>
+    <p class="info-text">Sport tab order is currently static — tennis can appear above NFL even in the off-season. This model uses live signals so the highest-engagement content always surfaces first. Velocity catches markets heating up right now, even before 24h volume reflects it.</p>
+  </div>
+
+</div>
+</div>
+
+<script>
+const SPORTS={
+  'world-cup':{label:'World Cup',icon:'⚽',base:95,vol:9300000,vel:2.8,daysOut:0,live:true,event:true},
+  'baseball':{label:'Baseball',icon:'⚾',base:70,vol:1630000,vel:1.1,daysOut:0,live:false,event:false},
+  'wnba':{label:'WNBA',icon:'🏀',base:65,vol:650000,vel:1.4,daysOut:1,live:false,event:false},
+  'football':{label:'NFL',icon:'🏈',base:90,vol:1980000,vel:1.0,daysOut:90,live:false,event:false},
+  'golf':{label:'Golf',icon:'⛳',base:45,vol:90000,vel:0.8,daysOut:21,live:false,event:false},
+  'tennis':{label:'Tennis',icon:'🎾',base:40,vol:120000,vel:0.9,daysOut:28,live:false,event:false},
+  'motorsports':{label:'F1',icon:'🏎',base:35,vol:70000,vel:0.7,daysOut:21,live:false,event:false},
+};
+const MARKETS=[
+  {sport:'world-cup',label:'World Cup',live:true,event:true,vel:3.1,title:'Spain vs Cape Verde',matchup:{t1:{flag:'🇪🇸',code:'ESP',pct:80},t2:{flag:'🇨🇻',code:'CPV',pct:5}},opts:[{n:'Spain',p:80,pay:'$121'},{n:'Tie',p:15,pay:'$600'},{n:'Cape Verde',p:5,pay:'$1,428'}],time:'Live · HT 0–0',vol:'$2.4M'},
+  {sport:'world-cup',label:'World Cup',live:false,event:true,vel:2.4,title:'Belgium vs Egypt',matchup:{t1:{flag:'🇧🇪',code:'BEL',pct:62},t2:{flag:'🇪🇬',code:'EGY',pct:16}},opts:[{n:'Belgium',p:62,pay:'$156'},{n:'Tie',p:22,pay:'$440'},{n:'Egypt',p:16,pay:'$555'}],time:'Today 7:00 pm',vol:'$1.8M'},
+  {sport:'world-cup',label:'World Cup',live:false,event:true,vel:1.6,title:'World Cup Winner 2026',matchup:null,opts:[{n:'Spain',p:18,pay:'$500'},{n:'France',p:17,pay:'$526'},{n:'Portugal',p:12,pay:'$714'}],time:'Jul 20 · Final',vol:'$5.1M'},
+  {sport:'baseball',label:'Pro Baseball',live:false,event:false,vel:1.2,title:'Miami @ Philadelphia',matchup:{t1:{flag:'⚾',code:'MIA',pct:37},t2:{flag:'⚾',code:'PHI',pct:66}},opts:[{n:'Miami',p:37,pay:'$256'},{n:'Philadelphia',p:66,pay:'$147'}],time:'Today 10:40 pm',vol:'$340K'},
+  {sport:'baseball',label:'College Baseball',live:false,event:true,vel:2.2,title:'College Baseball Champion 2026',matchup:null,opts:[{n:'N. Carolina',p:49,pay:'$196'},{n:'Georgia',p:46,pay:'$208'},{n:'Texas',p:31,pay:'$303'}],time:'Jun 30 · Finals',vol:'$890K'},
+  {sport:'wnba',label:'WNBA',live:false,event:false,vel:1.4,title:'Las Vegas @ Dallas',matchup:{t1:{flag:'🏀',code:'LV',pct:60},t2:{flag:'🏀',code:'DAL',pct:41}},opts:[{n:'Las Vegas',p:60,pay:'$162'},{n:'Dallas',p:41,pay:'$238'}],time:'Today 12:00 am',vol:'$210K'},
+  {sport:'wnba',label:'WNBA',live:false,event:false,vel:1.0,title:"Women's Basketball Champion 2026",matchup:null,opts:[{n:'Minnesota',p:31,pay:'$303'},{n:'New York',p:27,pay:'$357'}],time:'Oct 19',vol:'$440K'},
+  {sport:'football',label:'Pro Football',live:false,event:false,vel:1.0,title:'Pro Football Champion 2026–27',matchup:null,opts:[{n:'LA Rams',p:18,pay:'$500'},{n:'Seattle',p:10,pay:'$900'}],time:'Feb 15, 2027',vol:'$1.2M'},
+  {sport:'football',label:'Pro Football',live:false,event:false,vel:0.9,title:'Pro Football MVP 2026–27',matchup:null,opts:[{n:'Smith-Njigba',p:65,pay:'$148'},{n:'M. Garrett',p:63,pay:'$152'}],time:'Feb 12, 2027',vol:'$780K'},
+  {sport:'tennis',label:'Tennis',live:false,event:false,vel:0.9,title:"Wimbledon Men's Singles Winner",matchup:null,opts:[{n:'Djokovic',p:28,pay:'$340'},{n:'Alcaraz',p:24,pay:'$396'}],time:'Jul 13',vol:'$120K'},
+  {sport:'golf',label:'Golf',live:false,event:false,vel:0.8,title:'The Open Championship Winner',matchup:null,opts:[{n:'Scheffler',p:22,pay:'$418'},{n:'McIlroy',p:18,pay:'$500'}],time:'Jul 20',vol:'$90K'},
+  {sport:'motorsports',label:'F1',live:false,event:false,vel:0.7,title:'British Grand Prix Winner',matchup:null,opts:[{n:'Verstappen',p:35,pay:'$268'},{n:'Hamilton',p:20,pay:'$476'}],time:'Jul 6',vol:'$70K'},
+];
+
+const boosts={live:true,event:true};
+let activeSport='all';
+
+function velScore(v){return Math.min(100,(v-0.5)/3.5*100);}
+function score(sport){
+  const s=SPORTS[sport];
+  const wV=+document.getElementById('wV').value;
+  const wVel=+document.getElementById('wVel').value;
+  const wR=+document.getElementById('wR').value;
+  const wB=+document.getElementById('wB').value;
+  const volS=(s.vol/9300000)*100;
+  const recS=Math.max(0,100-s.daysOut*1.4);
+  const velS=velScore(s.vel);
+  let sc=(volS*wV+velS*wVel+recS*wR+s.base*wB)/100;
+  if(boosts.live&&s.live)sc+=30;
+  if(boosts.event&&s.event)sc+=20;
+  return Math.round(sc);
+}
+function ranked(){return Object.keys(SPORTS).sort((a,b)=>score(b)-score(a));}
+
+function renderRank(){
+  const ord=ranked();
+  const scores=ord.map(s=>score(s));
+  const mx=Math.max(...scores)+5;
+  document.getElementById('rank-list').innerHTML=ord.map((sp,i)=>{
+    const s=SPORTS[sp];const sc=scores[i];const bar=Math.round(sc/mx*100);
+    const liveTag=boosts.live&&s.live?'<span class="rank-boost boost-live">LIVE</span>':'';
+    const hotTag=s.vel>=2?'<span class="rank-boost boost-hot">🔥 HOT</span>':'';
+    const evTag=boosts.event&&s.event&&!s.live?'<span class="rank-boost boost-ev">EVENT</span>':'';
+    return`<div class="rank-row"><span class="rank-icon">${s.icon}</span><span class="rank-lbl">${s.label}</span>${liveTag}${hotTag}${evTag}<div class="bar-wrap"><div class="bar-fill" style="width:${bar}%"></div></div></div>`;
+  }).join('');
+}
+
+function renderPills(){
+  const ord=ranked();
+  document.getElementById('sub-bar').innerHTML=
+    `<div class="pill ${activeSport==='all'?'active':''}" onclick="setSport('all')">All</div>`+
+    ord.map(sp=>{const s=SPORTS[sp];const isLive=boosts.live&&s.live;
+      return`<div class="pill ${activeSport===sp?'active':''}" onclick="setSport('${sp}')">${isLive?'<span class="live-dot"></span>':s.icon} ${s.label}</div>`;
+    }).join('');
+}
+
+function renderFeed(){
+  const ord=ranked();
+  let list=activeSport==='all'
+    ?ord.flatMap(sp=>MARKETS.filter(m=>m.sport===sp).sort((a,b)=>b.live-a.live||b.vel-a.vel))
+    :MARKETS.filter(m=>m.sport===activeSport).sort((a,b)=>b.live-a.live||b.vel-a.vel);
+  const live=list.filter(m=>m.live);
+  const rest=list.filter(m=>!m.live);
+  let html='';
+  if(live.length&&activeSport==='all'){
+    html+=`<div class="section-label"><span class="live-dot"></span>&nbsp;Live now</div>`+live.map(card).join('');
+    html+=`<div class="section-label">🕐&nbsp;Coming up</div>`+rest.map(card).join('');
+  }else{html+=list.map(card).join('');}
+  document.getElementById('feed').innerHTML=html;
+}
+
+function card(m){
+  const mu=m.matchup?`<div class="matchup-row"><div class="team-cell"><div class="team-flag">${m.matchup.t1.flag}</div><div class="team-abbr">${m.matchup.t1.code}</div><div class="team-pct">${m.matchup.t1.pct}%</div></div><div class="vs-label">vs</div><div class="team-cell"><div class="team-flag">${m.matchup.t2.flag}</div><div class="team-abbr">${m.matchup.t2.code}</div><div class="team-pct">${m.matchup.t2.pct}%</div></div></div>`:'';
+  const cols=m.opts.length===2?'cols2':'cols3';
+  const opts=`<div class="odds-row ${cols}">${m.opts.slice(0,3).map(o=>`<div class="odds-btn"><div class="odds-name">${o.n}</div><div class="odds-pct">${o.p}%</div><div class="odds-pay">${o.pay}</div></div>`).join('')}</div>`;
+  const isHot=m.vel>=2;
+  return`<div class="mkt-card"><div class="mkt-eyebrow"><span class="mkt-sport">${m.label}</span>${m.live?'<span class="badge-live">LIVE</span>':''}${isHot&&!m.live?'<span class="badge-hot">🔥 Hot</span>':''}</div><div class="mkt-title">${m.title}</div>${mu}${opts}<div class="mkt-foot"><span class="foot-time">${m.time}</span><div class="foot-right">${isHot?`<span class="foot-vel">↑${m.vel}× 1h</span>`:''}<span class="foot-vol">↑ ${m.vol}</span></div></div></div>`;
+}
+
+function setSport(sp){activeSport=sp;renderPills();renderFeed();}
+function setTab(el){document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));el.classList.add('active');}
+function flipToggle(id){
+  const el=document.getElementById(id);el.classList.toggle('on');
+  boosts.live=document.getElementById('tLive').classList.contains('on');
+  boosts.event=document.getElementById('tEvent').classList.contains('on');
+  rerank();
+}
+function rerank(){
+  document.getElementById('lV').textContent=document.getElementById('wV').value+'%';
+  document.getElementById('lVel').textContent=document.getElementById('wVel').value+'%';
+  document.getElementById('lR').textContent=document.getElementById('wR').value+'%';
+  document.getElementById('lB').textContent=document.getElementById('wB').value+'%';
+  renderRank();renderPills();renderFeed();
+}
+renderRank();renderPills();renderFeed();
+</script>
+</body>
+</html>
